@@ -1,0 +1,162 @@
+/* ===== ProductCard ===== */
+
+.pc-card {
+  background: #ffffff;
+  border: 1px solid #e8e8f0;
+  border-radius: 14px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.pc-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.11);
+}
+
+/* Image */
+.pc-img-wrap {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  overflow: hidden;
+  background: #f4f4f8;
+}
+
+.pc-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  transition: transform 0.35s ease;
+}
+
+.pc-card:hover .pc-img {
+  transform: scale(1.05);
+}
+
+/* Stock badge */
+.pc-badge {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  font-size: 11px;
+  font-weight: 700;
+  padding: 3px 10px;
+  border-radius: 20px;
+  letter-spacing: 0.3px;
+}
+
+.pc-badge--stock {
+  background: #ecfdf5;
+  color: #065f46;
+}
+
+.pc-badge--empty {
+  background: #fff1f2;
+  color: #9f1239;
+}
+
+/* Body */
+.pc-body {
+  padding: 14px 16px 8px;
+  flex: 1;
+}
+
+.pc-name {
+  font-size: 15px;
+  font-weight: 700;
+  color: #1e1e2e;
+  margin: 0 0 6px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.pc-price {
+  font-size: 15px;
+  font-weight: 700;
+  color: #7c3aed;
+  margin: 0;
+}
+
+/* Actions */
+.pc-actions {
+  display: flex;
+  gap: 8px;
+  padding: 10px 16px 14px;
+}
+
+.pc-btn {
+  flex: 1;
+  padding: 7px 0;
+  border: none;
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.15s, transform 0.15s;
+}
+
+.pc-btn:active {
+  transform: scale(0.96);
+}
+
+.pc-btn--edit {
+  background: #ede9fe;
+  color: #5b21b6;
+}
+
+.pc-btn--edit:hover {
+  background: #ddd6fe;
+}
+
+.pc-btn--delete {
+  background: #fff1f2;
+  color: #be123c;
+}
+
+.pc-btn--delete:hover {
+  background: #ffe4e6;
+}
+
+/* Dark mode */
+@media (prefers-color-scheme: dark) {
+  .pc-card {
+    background: #1f2028;
+    border-color: #2e303a;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+  }
+
+  .pc-img-wrap {
+    background: #16171d;
+  }
+
+  .pc-name {
+    color: #f3f4f6;
+  }
+
+  .pc-price {
+    color: #c084fc;
+  }
+
+  .pc-btn--edit {
+    background: #2d1f4e;
+    color: #c084fc;
+  }
+
+  .pc-btn--edit:hover {
+    background: #3b2563;
+  }
+
+  .pc-btn--delete {
+    background: #2d1420;
+    color: #fb7185;
+  }
+
+  .pc-btn--delete:hover {
+    background: #3d1a2c;
+  }
+}
