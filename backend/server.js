@@ -4,11 +4,13 @@ const db = require("./db"); // koneksi ke MySQL
 const multer = require("multer");
 const path = require("path");
 const fs = require("fs");
+const http = require("http");
+const { Server } = require("socket.io");
 
 // Ensure uploads folder exists
 const uploadDir = path.join(__dirname, 'uploads');
-if (!fs.existsSync(uploadDir)){
-    fs.mkdirSync(uploadDir);
+if (!fs.existsSync(uploadDir)) {
+  fs.mkdirSync(uploadDir);
 }
 
 const storage = multer.diskStorage({
@@ -23,6 +25,20 @@ const storage = multer.diskStorage({
 const upload = multer({ storage });
 
 const app = express();
+const server = http.createServer(app);
+const io = new Server(server, {
+  cors: {
+    origin: "*", // Izinkan semua origin untuk development
+    methods: ["GET", "POST", "PUT", "DELETE"]
+  }
+});
+
+io.on("connection", (socket) => {
+  console.log("Client connected:", socket.id);
+  socket.on("disconnect", () => {
+    console.log("Client disconnected:", socket.id);
+  });
+});
 app.use(cors());
 app.use(express.json());
 app.use("/uploads", express.static("uploads"));
@@ -59,7 +75,7 @@ POST tambah produk (Support File Upload)
 */
 app.post("/products", upload.single("image"), (req, res) => {
   const { name, price, stock, image_url } = req.body;
-  
+
   // Use uploaded file if available, otherwise use image_url (link)
   const image = req.file ? req.file.filename : image_url;
 
@@ -151,6 +167,7 @@ CREATE TABLE IF NOT EXISTS orders (
   status VARCHAR(50) DEFAULT 'pending',
   payment_method VARCHAR(50) DEFAULT 'QRIS',
   payment_proof TEXT,
+  location TEXT,
   order_date DATETIME DEFAULT CURRENT_TIMESTAMP
 )`;
 
@@ -171,10 +188,11 @@ db.query(createOrdersTable, (err) => {
       "ALTER TABLE orders ADD COLUMN IF NOT EXISTS status VARCHAR(50) DEFAULT 'pending'",
       "ALTER TABLE orders ADD COLUMN IF NOT EXISTS payment_method VARCHAR(50) DEFAULT 'QRIS'",
       "ALTER TABLE orders ADD COLUMN IF NOT EXISTS payment_proof TEXT",
+      "ALTER TABLE orders ADD COLUMN IF NOT EXISTS location TEXT",
       "ALTER TABLE orders ADD COLUMN IF NOT EXISTS order_date DATETIME DEFAULT CURRENT_TIMESTAMP"
     ];
     alterTable.forEach(sql => {
-      db.query(sql, (err) => {});
+      db.query(sql, (err) => { });
     });
   }
 });
@@ -205,17 +223,42 @@ app.get("/orders", (req, res) => {
 
 // POST new order (customer side)
 app.post("/orders", upload.single("payment_proof"), (req, res) => {
-  const { total, items, customer_name, payment_method } = req.body;
+  const { total, items, customer_name, payment_method, location } = req.body;
   const itemsString = items;
+
+  let parsedItems = [];
+  try {
+    if (itemsString) {
+      parsedItems = JSON.parse(itemsString);
+    }
+  } catch (e) {
+    console.error("Error parsing items", e);
+  }
 
   const payment_proof = req.file ? req.file.filename : null;
 
-  const sql = "INSERT INTO orders (total_price, items, customer_name, payment_method, payment_proof) VALUES (?, ?, ?, ?, ?)";
-  db.query(sql, [total, itemsString, customer_name, payment_method || 'QRIS', payment_proof], (err, result) => {
+  const sql = "INSERT INTO orders (total_price, items, customer_name, payment_method, payment_proof, location) VALUES (?, ?, ?, ?, ?, ?)";
+  db.query(sql, [total, itemsString, customer_name, payment_method || 'QRIS', payment_proof, location], (err, result) => {
     if (err) {
       console.error(err);
       res.status(500).json({ message: "Gagal memproses pesanan" });
     } else {
+      // Kurangi stok untuk setiap item yang dipesan secara realtime
+      if (parsedItems && parsedItems.length > 0) {
+        let updateCount = 0;
+        parsedItems.forEach(item => {
+          const updateStockSql = "UPDATE products SET stock = GREATEST(stock - ?, 0) WHERE id = ?";
+          db.query(updateStockSql, [item.quantity, item.id], (err2) => {
+            if (err2) console.error("Error updating stock", err2);
+            updateCount++;
+            // Jika semua item selesai diupdate, emit event websocket
+            if (updateCount === parsedItems.length) {
+              io.emit("stockUpdated");
+            }
+          });
+        });
+      }
+
       res.json({ message: "Pesanan berhasil dibuat", id: result.insertId });
     }
   });
@@ -279,6 +322,7 @@ app.put("/orders/:id", (req, res) => {
 JALANKAN SERVER
 ====================================
 */
-app.listen(5000, () => {
-  console.log("Server jalan di http://localhost:5000");
+const PORT = process.env.PORT || 5000;
+server.listen(PORT, () => {
+  console.log(`Server jalan di http://localhost:${PORT}`);
 });
