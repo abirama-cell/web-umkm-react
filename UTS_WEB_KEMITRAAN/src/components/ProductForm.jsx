@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import { useProducts } from '../context/ProductContext';
 import './ProductForm.css';
+import API_URL from '../config/api';
 
 
 const EMPTY_FORM = { name: '', price: '', stock: '', image: '' };
@@ -179,7 +180,7 @@ function ProductForm() {
         {(form.image || imageFile) && (
           <div className="pf-preview">
             <img
-              src={imageFile ? URL.createObjectURL(imageFile) : (form.image.startsWith('http') ? form.image : `http://localhost:5000/uploads/${form.image}`)}
+              src={imageFile ? URL.createObjectURL(imageFile) : (form.image.startsWith('http') ? form.image : `${API_URL}/uploads/${form.image}`)}
               alt="Preview"
             />
           </div>

@@ -1,12 +1,15 @@
 import { useState } from 'react';
 import { NavLink, useNavigate } from 'react-router-dom';
 import { useCart } from '../context/CartContext';
+import { AuthContext } from '../context/AuthContext';
+import { useContext } from 'react';
 import './Navbar.css';
 
 
 function Navbar() {
   const [open, setOpen] = useState(false);
   const { cartCount } = useCart();
+  const { user, logout } = useContext(AuthContext);
   const navigate = useNavigate();
 
   return (
@@ -46,9 +49,20 @@ function Navbar() {
 
         <div className="nav-actions">
           {/* Status Pesanan Link */}
+          {/* Status Pesanan Link */}
           <NavLink to="/track" className={({ isActive }) => isActive ? 'nav-status-btn active' : 'nav-status-btn'}>
             Status Pesanan
           </NavLink>
+
+          {/* Auth Button */}
+          {user ? (
+            <button className="nav-status-btn" onClick={() => {
+              logout();
+              navigate('/login');
+            }}>Logout ({user.username})</button>
+          ) : (
+            <button className="nav-status-btn" onClick={() => navigate('/login')}>Login</button>
+          )}
 
           {/* Cart Button */}
           <button className="nav-cart-btn" onClick={() => navigate('/cart')}>

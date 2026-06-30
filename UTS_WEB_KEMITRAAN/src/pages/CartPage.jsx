@@ -1,8 +1,10 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useContext } from 'react';
 import { useCart } from '../context/CartContext';
 import { Link, useNavigate } from 'react-router-dom';
 import Navbar from '../components/Navbar';
 import './CartPage.css';
+import API_URL from '../config/api';
+import { AuthContext } from '../context/AuthContext';
 
 
 function CartPage() {
@@ -22,9 +24,10 @@ function CartPage() {
   const [showQRModal, setShowQRModal] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const navigate = useNavigate();
+  const { user } = useContext(AuthContext);
 
   useEffect(() => {
-    fetch('http://localhost:5000/payment-methods')
+    fetch(`${API_URL}/payment-methods`)
       .then(res => res.json())
       .then(data => {
         if (Array.isArray(data)) {
@@ -54,6 +57,12 @@ function CartPage() {
 
   const handleCheckout = async (e) => {
     e.preventDefault();
+
+    if (!user) {
+      navigate('/login');
+      return;
+    }
+
     if (!customerName) {
       alert('Tolong masukkan nama Anda.');
       return;
@@ -120,7 +129,7 @@ function CartPage() {
                   <div key={item.id} className="cart-page-item">
                     <div className="item-img-wrapper">
                       <img 
-                        src={item.image ? (item.image.startsWith('http') ? item.image : `http://localhost:5000/uploads/${item.image}`) : 'https://placehold.co/120x120?text=Food'} 
+                        src={item.image ? (item.image.startsWith('http') ? item.image : `${API_URL}/uploads/${item.image}`) : 'https://placehold.co/120x120?text=Food'} 
                         alt={item.name} 
                       />
                     </div>
@@ -261,7 +270,7 @@ function CartPage() {
                 <img 
                   src={selectedPM?.qr_image === 'default_qris.png' 
                     ? 'https://api.qrserver.com/v1/create-qr-code/?size=250x250&data=AyamBakarDjokdja' 
-                    : (selectedPM?.qr_image ? `http://localhost:5000/uploads/${selectedPM.qr_image}` : 'https://placehold.co/250x250?text=QR+Not+Found')} 
+                    : (selectedPM?.qr_image ? `${API_URL}/uploads/${selectedPM.qr_image}` : 'https://placehold.co/250x250?text=QR+Not+Found')} 
                   alt="QR Code" 
                 />
               </div>

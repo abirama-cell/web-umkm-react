@@ -1,8 +1,9 @@
 import { createContext, useContext, useEffect, useState } from 'react';
 import { io } from 'socket.io-client';
+import API_URL from '../config/api';
 
-const BASE_URL = 'http://localhost:5000/products';
-const SOCKET_URL = 'http://localhost:5000';
+const BASE_URL = `${API_URL}/products`;
+const SOCKET_URL = `${API_URL}`;
 
 // ── Context ──────────────────────────────────────────────────────────────────
 const ProductContext = createContext(null);

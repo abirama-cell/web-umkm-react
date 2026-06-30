@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 import Navbar from '../components/Navbar';
 import MenuCard from '../components/MenuCard';
 import './MenuPage.css';
+import API_URL from '../config/api';
 
 
 function MenuPage() {
@@ -11,7 +12,7 @@ function MenuPage() {
   const [search, setSearch]     = useState('');
 
   useEffect(() => {
-    fetch('http://localhost:5000/products')
+    fetch(`${API_URL}/products`)
       .then((res) => {
         if (!res.ok) throw new Error(`Server error ${res.status}`);
         return res.json();

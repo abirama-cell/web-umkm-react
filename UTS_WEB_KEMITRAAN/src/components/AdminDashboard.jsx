@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 import ProductForm from './ProductForm';
 import ProductList from './ProductList';
 import './AdminDashboard.css';
+import API_URL from '../config/api';
 
 
 function AdminDashboard() {
@@ -15,7 +16,7 @@ function AdminDashboard() {
   const fetchOrders = async () => {
     setLoadingOrders(true);
     try {
-      const res = await fetch('http://localhost:5000/orders');
+      const res = await fetch(`${API_URL}/orders`);
       const data = await res.json();
       setOrders(data);
     } catch (err) {
@@ -27,7 +28,7 @@ function AdminDashboard() {
 
   const fetchPaymentMethods = async () => {
     try {
-      const res = await fetch('http://localhost:5000/payment-methods');
+      const res = await fetch(`${API_URL}/payment-methods`);
       const data = await res.json();
       setPaymentMethods(data);
     } catch (err) {
@@ -42,9 +43,11 @@ function AdminDashboard() {
 
   const updateOrderStatus = async (id, status) => {
     try {
-      const res = await fetch(`http://localhost:5000/orders/${id}`, {
+      const res = await fetch(`${API_URL}/orders/${id}`, {
         method: 'PUT',
-        headers: { 'Content-Type': 'application/json' },
+        headers: {
+          'Content-Type': 'application/json',
+        },
         body: JSON.stringify({ status }),
       });
       if (res.ok) fetchOrders();
@@ -60,7 +63,7 @@ function AdminDashboard() {
     if (newPayQR) formData.append('qr_image', newPayQR);
 
     try {
-      const res = await fetch('http://localhost:5000/payment-methods', {
+      const res = await fetch(`${API_URL}/payment-methods`, {
         method: 'POST',
         body: formData,
       });
@@ -77,7 +80,7 @@ function AdminDashboard() {
   const handleDeletePayment = async (id) => {
     if (!window.confirm('Hapus metode ini?')) return;
     try {
-      const res = await fetch(`http://localhost:5000/payment-methods/${id}`, {
+      const res = await fetch(`${API_URL}/payment-methods/${id}`, {
         method: 'DELETE',
       });
       if (res.ok) fetchPaymentMethods();
@@ -187,10 +190,10 @@ function AdminDashboard() {
                           {order.payment_proof ? (
                             <div className="ad-proof-container">
                               <img 
-                                src={`http://localhost:5000/uploads/${order.payment_proof}`} 
+                                src={`${API_URL}/uploads/${order.payment_proof}`} 
                                 alt="Bukti" 
                                 className="ad-proof-img"
-                                onClick={() => window.open(`http://localhost:5000/uploads/${order.payment_proof}`, '_blank')}
+                                onClick={() => window.open(`${API_URL}/uploads/${order.payment_proof}`, '_blank')}
                                 title="Klik untuk memperbesar"
                               />
                             </div>

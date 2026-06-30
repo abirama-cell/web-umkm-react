@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import API_URL from '../config/api';
 
 function Admin() {
   const [products, setProducts] = useState([]);
@@ -12,7 +13,7 @@ function Admin() {
 
   // Ambil data dari backend
   const fetchProducts = async () => {
-    const res = await fetch("http://localhost:5000/products");
+    const res = await fetch(`${API_URL}/products`);
     const data = await res.json();
     setProducts(data);
   };
@@ -32,7 +33,7 @@ function Admin() {
 
     if (editId) {
       // EDIT (PUT)
-      await fetch(`http://localhost:5000/products/${editId}`, {
+      await fetch(`${API_URL}/products/${editId}`, {
         method: "PUT",
         headers: {
           "Content-Type": "application/json",
@@ -42,7 +43,7 @@ function Admin() {
       setEditId(null);
     } else {
       // TAMBAH (POST)
-      await fetch("http://localhost:5000/products", {
+      await fetch(`${API_URL}/products`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
@@ -57,7 +58,7 @@ function Admin() {
 
   // Hapus produk
   const handleDelete = async (id) => {
-    await fetch(`http://localhost:5000/products/${id}`, {
+    await fetch(`${API_URL}/products/${id}`, {
       method: "DELETE",
     });
     fetchProducts();

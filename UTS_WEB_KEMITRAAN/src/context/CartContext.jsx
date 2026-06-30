@@ -1,4 +1,6 @@
 import { createContext, useContext, useState, useEffect } from 'react';
+import API_URL from '../config/api';
+import { AuthContext } from './AuthContext';
 
 const CartContext = createContext();
 
@@ -13,6 +15,7 @@ export function CartProvider({ children }) {
   });
   const [isCartOpen, setIsCartOpen] = useState(false);
   const [notification, setNotification] = useState(null);
+  const { user } = useContext(AuthContext);
 
   // Save cart to localStorage
   useEffect(() => {
@@ -71,10 +74,17 @@ export function CartProvider({ children }) {
 
   const checkout = async (formData) => {
     if (cartItems.length === 0) return;
+    if (!user) {
+      alert("Harap login terlebih dahulu untuk melakukan pesanan.");
+      return;
+    }
 
     try {
-      const response = await fetch('http://localhost:5000/orders', {
+      const response = await fetch(`${API_URL}/orders`, {
         method: 'POST',
+        headers: {
+          'Authorization': `Bearer ${user.token}`
+        },
         body: formData,
       });
 
@@ -101,11 +111,10 @@ export function CartProvider({ children }) {
         clearCart,
         totalPrice,
         cartCount,
+        checkout,
         isCartOpen,
         setIsCartOpen,
-        notification,
-        setNotification,
-        checkout,
+        notification
       }}
     >
       {children}
@@ -114,5 +123,9 @@ export function CartProvider({ children }) {
 }
 
 export function useCart() {
-  return useContext(CartContext);
+  const context = useContext(CartContext);
+  if (!context) {
+    throw new Error('useCart must be used within a CartProvider');
+  }
+  return context;
 }

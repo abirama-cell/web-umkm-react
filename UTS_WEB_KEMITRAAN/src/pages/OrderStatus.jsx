@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import Navbar from '../components/Navbar';
 import './OrderStatus.css';
+import API_URL from '../config/api';
 
 
 function OrderStatus() {
@@ -16,7 +17,7 @@ function OrderStatus() {
     setLoading(true);
     setSearched(true);
     try {
-      const res = await fetch(`http://localhost:5000/orders/track/${encodeURIComponent(name)}`);
+      const res = await fetch(`${API_URL}/orders/track/${encodeURIComponent(name)}`);
       const data = await res.json();
       setOrders(data);
     } catch (err) {
